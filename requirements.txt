@@ -1,41 +1,182 @@
+# ==========================================================================
+# Multi-Agent Orchestration System -- Python dependencies
+#
+#   python -m venv venv
+#   venv\Scripts\activate              (Windows)   source venv/bin/activate  (Linux/macOS)
+#   pip install -r requirements.txt
+#
+# Needs Python 3.10+ (developed and tested on 3.12).
+#
+# NOT a Python package, and the system does not run without it: Ollama, plus the
+# four local models the agents use. See "Ollama models" at the bottom of this file.
+# ==========================================================================
+
+
 # ==========================================
-# Core Data Validation & Configuration
+# Core: validation, configuration, transport
 # ==========================================
 # Strict schema validation for LLM JSON outputs and Pydantic V2 models
 pydantic>=2.0.0
 # Loads environment variables from the .env file
 python-dotenv>=1.0.0
-
-# ==========================================
-# LLM & API Communication
-# ==========================================
-# Async HTTP client used to communicate with the local Ollama server
+# Async HTTP client: the Ollama server, web search and page fetching all use it
 httpx>=0.24.0
 
-# ==========================================
-# Graph Theory & Dependency Management
-# ==========================================
-# Used to build, validate, and traverse the Directed Acyclic Graph (DAG)
-networkx>=3.0
 
 # ==========================================
-# Vector Embeddings & Math
+# Planning: the dependency graph
 # ==========================================
-# Local lightweight embedding model (all-MiniLM-L6-v2) for semantic similarity
-sentence-transformers>=2.2.0
-# Required for fast cosine similarity calculations between task embeddings
-numpy>=1.24.0
-
-# ==========================================
-# Visualization
-# ==========================================
-# Generates the dependency_graph.png visual output
+# Builds, validates and traverses the Directed Acyclic Graph (DAG).
+# Also the reasoning agent's graph engine (shortest paths, cycles, components).
+networkx>=3.2
+# Renders outputs/dependency_graph.png, and the data analysis agent's charts
 matplotlib>=3.7.0
 
+
 # ==========================================
-# Testing & Async Execution
+# Planning: semantic similarity
 # ==========================================
-# Core testing framework
+# Local embedding model (all-MiniLM-L6-v2) for dependency candidate generation
+# and the vision agent's passage retrieval. Pulls in torch and transformers, which
+# is the bulk of the install size (~2.5 GB); nothing else here is large.
+sentence-transformers>=2.2.0
+# Cosine similarity between task embeddings, and every numeric path below
+numpy>=1.24.0
+
+
+# ==========================================
+# Vision / Document agent
+# ==========================================
+# PDF text extraction and page rasterisation for scanned pages. Also how the
+# writing agent's document_export tool WRITES a PDF -- no second PDF library.
+# NOTE: PyMuPDF is AGPL-3.0. Fine for internal or open-source use; a closed-source
+# distribution needs a commercial licence or a swap to pypdf + pdfplumber.
+PyMuPDF>=1.24.0
+# Word (.docx) paragraphs, heading styles and tables -- read by the vision agent,
+# written by document_export
+python-docx>=1.1.0
+# Excel (.xlsx) worksheets -- the vision agent reads them, the analysis agent
+# loads them as tables
+openpyxl>=3.1.0
+# PowerPoint (.pptx) slides, tables and speaker notes
+python-pptx>=0.6.23
+# Image decoding, EXIF rotation and downscaling before vision inference
+Pillow>=10.0.0
+
+
+# ==========================================
+# Data analysis agent
+# ==========================================
+# Tabular loading, type recovery and descriptive statistics
+pandas>=2.0
+# SQL grouping ("average amount by region") runs on the standard library's
+# sqlite3 -- no package needed, and the engine is opened read-only.
+
+
+# ==========================================
+# Reasoning agent
+# ==========================================
+# Exact symbolic mathematics and propositional logic. These produce the agent's
+# answer rather than hinting at it, so they are required, not optional.
+sympy>=1.12
+# Numeric optimisation (minimize_scalar) and the statistics engine. Previously
+# only mentioned in a comment here and never actually listed, so a clean install
+# raised ImportError the first time a minimisation was asked for.
+scipy>=1.10
+
+
+# ==========================================
+# Live dashboard (web + terminal)
+# ==========================================
+# Without these the orchestrator still runs from the CLI, but `--ui web` and
+# `--ui tui` do not start at all. None of the three was listed before the
+# dashboard was built.
+# The web dashboard: routes, static files and the WebSocket that streams events
+starlette>=0.37.0
+# The ASGI server that runs it
+uvicorn>=0.27.0
+# Multipart form parsing: how a browser sends an uploaded file. Starlette refuses
+# request.form() with files without it, so the upload endpoint needs it named
+# here rather than relying on it arriving as somebody else's dependency.
+python-multipart>=0.0.9
+# WebSocket protocol support for uvicorn (uvicorn[standard] would also pull this)
+websockets>=12.0
+# The terminal dashboard
+rich>=13.0.0
+
+
+# ==========================================
+# Testing
+# ==========================================
 pytest>=7.0.0
-# Required to run and test async/await functions (asyncio) in pytest
+# Required to run async/await tests (asyncio)
 pytest-asyncio>=0.21.0
+
+
+# ==========================================================================
+# OPTIONAL -- each adds one capability and is absent by design, not oversight.
+# Every one of these is guarded: the feature says it is unavailable rather than
+# the agent failing to start.
+#
+#   pip install pyarrow        .parquet input for the data analysis agent;
+#                              without it a .parquet file is rejected with a
+#                              clear message instead of crashing
+#   pip install z3-solver      SMT constraint solving (solve_smt2) in the
+#                              reasoning agent; propositional logic runs on
+#                              SymPy and needs nothing extra
+# ==========================================================================
+
+
+# ==========================================================================
+# Deliberately NOT required, though similar projects reach for them
+#
+#   fastapi            starlette alone serves the dashboard; the scheduler is
+#                      the runtime, and an agent is not a web service
+#   beautifulsoup4     HTML is parsed with the standard library's html.parser,
+#                      in both the research and vision agents
+#   reportlab / fpdf2 / pdfkit / weasyprint
+#                      PyMuPDF already writes PDFs. pdfkit in particular needs a
+#                      wkhtmltopdf binary that is not here, and a generated
+#                      program that imported it is what the coding agent's
+#                      diagnosis step was written to recognise
+#   markdown           document_export parses Markdown itself (tools/_markdown.py)
+#                      so that `x**3` survives; a generic renderer ate the exponent
+#   chromadb           vision/retriever.py already does dense + BM25 retrieval
+#   redis              no external job queue; the scheduler schedules
+#   textual            the terminal dashboard is built on rich
+#   openai / openrouter / anthropic
+#                      every model call is local, through Ollama
+# ==========================================================================
+
+
+# ==========================================================================
+# Ollama models -- install these after installing Ollama itself
+# (https://ollama.com/download), with the server running:
+#
+#   ollama pull qwen2.5:3b          1.9 GB  planner, decomposer, dependency calls
+#   ollama pull qwen2.5-coder:7b    4.7 GB  coding agent
+#   ollama pull llama3.2:latest     2.0 GB  vision text, analysis, reasoning,
+#                                           research and writing narration
+#   ollama pull moondream           1.7 GB  vision agent, image understanding
+#
+# Roughly 10.3 GB of models. They are loaded one at a time:
+# OLLAMA_MAX_CONCURRENT_REQUESTS defaults to 1 so that parallel agents do not make
+# Ollama evict and reload models, which costs far more than any prompt.
+#
+# Override any of them in .env (LLM_MODEL, CODING_LLM_MODEL, VISION_IMAGE_MODEL,
+# VISION_TEXT_MODEL, ANALYSIS_TEXT_MODEL, REASONING_TEXT_MODEL,
+# RESEARCH_TEXT_MODEL, WRITING_TEXT_MODEL).
+# ==========================================================================
+
+
+# ==========================================================================
+# API keys -- all optional, all read from .env
+#
+#   TAVILY_API_KEY             better web search for the research agent
+#   BRAVE_SEARCH_API_KEY       alternative web search provider
+#   SEMANTIC_SCHOLAR_API_KEY   higher rate limits on academic search
+#
+# With none configured the research agent still works: web search falls back to
+# Wikipedia, and OpenAlex, Crossref and arXiv need no key at all. Every other
+# agent is entirely local and needs no key of any kind.
+# ==========================================================================

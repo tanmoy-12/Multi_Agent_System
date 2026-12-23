@@ -1,0 +1,54 @@
+{
+  "plan_id": "plan_four_agents",
+  "user_goal": "Run all four built agents at once: read a document, analyse a dataset, write a program, and reason symbolically",
+  "tasks": [
+    {
+      "task_id": "V1",
+      "description": "Read the document at \"test_outputs/vision_fixtures/report.docx\" and report the Q3 revenue.",
+      "agent_type": "vision_agent",
+      "dependencies": [],
+      "outputs": ["The Q3 revenue figure"],
+      "required_capabilities": ["document_understanding", "pdf_reading"],
+      "required_tools": [],
+      "priority": "high",
+      "timeout": 900
+    },
+    {
+      "task_id": "D1",
+      "description": "Analyse the dataset at \"test_outputs/analysis_fixtures/orders.csv\" and report the average units per order.",
+      "agent_type": "data_analysis_agent",
+      "dependencies": [],
+      "outputs": ["The mean units per order"],
+      "required_capabilities": ["statistical_analysis", "csv_analysis"],
+      "required_tools": [],
+      "priority": "high",
+      "timeout": 900
+    },
+    {
+      "task_id": "C1",
+      "description": "Write a Python function is_prime(n) that returns True when n is prime, and demonstrate it on 97.",
+      "agent_type": "coding_agent",
+      "dependencies": [],
+      "outputs": ["A working primality test"],
+      "required_capabilities": ["code_generation", "python"],
+      "required_tools": ["python_executor", "python_test_runner"],
+      "priority": "high",
+      "timeout": 900
+    },
+    {
+      "task_id": "R1",
+      "description": "Compute the derivative of x**3 + 2*x and state the result.",
+      "agent_type": "reasoning_agent",
+      "dependencies": [],
+      "outputs": ["The derivative"],
+      "required_capabilities": ["symbolic_math", "mathematical_reasoning"],
+      "required_tools": [],
+      "priority": "high",
+      "timeout": 900
+    }
+  ],
+  "dependency_graph": { "edges": [] },
+  "execution_stages": [
+    { "stage": 1, "parallel": true, "tasks": ["V1", "D1", "C1", "R1"] }
+  ]
+}

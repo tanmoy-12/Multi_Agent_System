@@ -1,19 +1,14 @@
-# multi_agent_brain/agents/reasoning_agent.py
-import asyncio
-from .base import BaseAgent
-from ..scheduler.execution_context import ExecutionContext
-from ..models.execution_plan import TaskResult
+"""Backwards-compatible import path for the reasoning agent.
 
-class ReasoningAgent(BaseAgent):
-    agent_id = "reasoning_agent"
-    agent_name = "Reasoning Agent"
-    capabilities = ["reasoning", "analysis", "planning", "biography", "extraction"]
-    supported_tools = []
-    
-    async def execute(self, context: ExecutionContext) -> TaskResult:
-        await asyncio.sleep(0.2)
-        if "Elon Musk" in context.task_description or "biography" in context.task_description.lower():
-            output = "Elon Musk is a business magnate, industrial designer, and engineer. He is the founder of SpaceX, Tesla, Neuralink, and The Boring Company."
-        else:
-            output = f"Reasoned about: {context.task_description}"
-        return TaskResult(task_id=context.task_id, status="success", output=output)
+The agent now lives in ``multi_agent_brain.agents.reasoning``, a package rather than a
+single module, because it carries the deterministic engines, the planner, the verifier
+and the effort profiles. This shim keeps ``from multi_agent_brain.agents.reasoning_agent
+import ReasoningAgent`` working, since ``reasoning_agent`` is also the default value of
+``TaskExecutionDetail.agent_type`` and appears throughout existing plans and tests.
+
+The previous keyword-matching stub is kept, unused, at
+``agents/legacy_stubs/reasoning_agent_stub.py`` for reference.
+"""
+from .reasoning import ReasoningAgent
+
+__all__ = ["ReasoningAgent"]

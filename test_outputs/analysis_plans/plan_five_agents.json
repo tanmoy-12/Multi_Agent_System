@@ -1,0 +1,130 @@
+{
+  "plan_id": "plan_five_agents",
+  "user_goal": "Exercise all five built agents in one parallel stage: read a document, analyse a dataset, write and test code, reason symbolically, and research the live web with citations.",
+  "tasks": [
+    {
+      "task_id": "V1",
+      "description": "Read test_outputs/vision_fixtures/report.docx and state the Q3 revenue it reports.",
+      "agent_type": "vision_agent",
+      "dependencies": [],
+      "outputs": [
+        "q3_revenue"
+      ],
+      "required_capabilities": [
+        "document_understanding",
+        "document_qa"
+      ],
+      "required_tools": [],
+      "input_schema": {
+        "document_paths": [
+          "test_outputs/vision_fixtures/report.docx"
+        ],
+        "question": "What was the revenue for Q3?"
+      },
+      "priority": "medium",
+      "timeout": 600,
+      "max_retries": 1
+    },
+    {
+      "task_id": "D1",
+      "description": "Compute the mean of the amount column in the orders dataset.",
+      "agent_type": "data_analysis_agent",
+      "dependencies": [],
+      "outputs": [
+        "mean_amount"
+      ],
+      "required_capabilities": [
+        "data_analysis",
+        "descriptive_statistics"
+      ],
+      "required_tools": [],
+      "input_schema": {
+        "datasets": [
+          "test_outputs/analysis_fixtures/orders.csv"
+        ],
+        "question": "What is the mean of the amount column?"
+      },
+      "priority": "medium",
+      "timeout": 600,
+      "max_retries": 1
+    },
+    {
+      "task_id": "C1",
+      "description": "Write a Python function is_palindrome(text) that ignores case and non-alphanumeric characters, and return whether 'A man, a plan, a canal: Panama' is a palindrome.",
+      "agent_type": "coding_agent",
+      "dependencies": [],
+      "outputs": [
+        "result"
+      ],
+      "required_capabilities": [
+        "python",
+        "code_generation"
+      ],
+      "required_tools": [
+        "python_executor"
+      ],
+      "input_schema": null,
+      "priority": "medium",
+      "timeout": 600,
+      "max_retries": 1
+    },
+    {
+      "task_id": "R1",
+      "description": "Differentiate x**3 + 2*x with respect to x.",
+      "agent_type": "reasoning_agent",
+      "dependencies": [],
+      "outputs": [
+        "derivative"
+      ],
+      "required_capabilities": [
+        "symbolic_math",
+        "calculus"
+      ],
+      "required_tools": [],
+      "input_schema": {
+        "question": "What is the derivative of x**3 + 2*x with respect to x?",
+        "effort": "medium"
+      },
+      "priority": "medium",
+      "timeout": 600,
+      "max_retries": 1
+    },
+    {
+      "task_id": "W1",
+      "description": "Research what the current UK CPI inflation rate is, and cite the sources.",
+      "agent_type": "research_agent",
+      "dependencies": [],
+      "outputs": [
+        "finding"
+      ],
+      "required_capabilities": [
+        "web_research",
+        "live_information"
+      ],
+      "required_tools": [],
+      "input_schema": {
+        "question": "What is the current UK CPI inflation rate?",
+        "depth": "quick"
+      },
+      "priority": "medium",
+      "timeout": 600,
+      "max_retries": 1
+    }
+  ],
+  "dependency_graph": {
+    "edges": []
+  },
+  "execution_stages": [
+    {
+      "stage": 1,
+      "parallel": true,
+      "tasks": [
+        "V1",
+        "D1",
+        "C1",
+        "R1",
+        "W1"
+      ]
+    }
+  ]
+}

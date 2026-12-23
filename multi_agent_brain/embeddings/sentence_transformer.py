@@ -1,4 +1,7 @@
+from typing import List
+
 from sentence_transformers import SentenceTransformer
+
 from .base import EmbeddingProvider
 from ..config import settings
 import logging
@@ -12,6 +15,12 @@ class SentenceTransformerEmbeddingProvider(EmbeddingProvider):
         self.model = SentenceTransformer(self.model_name)
         logger.info("Embedding model loaded.")
 
-    def embed(self, text: str) -> list[float]:
+    def embed(self, text: str) -> List[float]:
         embedding = self.model.encode(text)
         return embedding.tolist()
+
+    def embed_batch(self, texts: List[str]) -> List[List[float]]:
+        if not texts:
+            return []
+        embeddings = self.model.encode(texts, batch_size=32, show_progress_bar=False)
+        return [vector.tolist() for vector in embeddings]

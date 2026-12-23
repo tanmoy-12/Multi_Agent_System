@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multi-Agent OS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+
+<div class="shell">
+
+  <header class="masthead">
+    <div class="brand">
+      <span class="mark"></span>
+      <h1>Multi&#8209;Agent&nbsp;OS</h1>
+    </div>
+    <div class="status" id="status">
+      <span class="dot" id="status-dot"></span>
+      <span id="status-text">connecting</span>
+    </div>
+  </header>
+
+  <section class="composer">
+    <div class="field">
+      <textarea id="goal" rows="1" spellcheck="false"
+        placeholder="Describe a task&hellip;  e.g. Read the quarterly report, pull the revenue figure, and summarise it"></textarea>
+      <button id="run" class="primary">Run</button>
+    </div>
+    <div class="drop" id="drop">
+      <input type="file" id="file-input" multiple hidden>
+      <span class="drop-icon" aria-hidden="true"></span>
+      <span class="drop-text">
+        <strong>Drop files here</strong>
+        <small id="drop-rules">&nbsp;</small>
+      </span>
+      <button type="button" id="browse" class="ghost tiny browse">Browse&hellip;</button>
+    </div>
+    <ul class="files" id="files" hidden></ul>
+
+    <div class="alt">
+      <span class="alt-label">or replay a saved plan</span>
+      <select id="plan"><option value="">loading&hellip;</option></select>
+      <button id="run-plan" class="ghost">Execute</button>
+      <button id="cancel" class="ghost danger" hidden>Stop</button>
+    </div>
+    <p class="notice" id="notice" hidden></p>
+  </section>
+
+  <section class="progress" id="progress" hidden>
+    <div class="progress-head">
+      <span class="phase" id="phase">planning</span>
+      <span class="spacer"></span>
+      <span class="counts" id="counts"></span>
+      <span class="timer" id="timer">0.0s</span>
+    </div>
+    <div class="track"><div class="fill" id="fill"></div></div>
+    <p class="goal-echo" id="goal-echo"></p>
+  </section>
+
+  <section class="pipeline" id="pipeline" hidden>
+    <h2>Agents</h2>
+    <ol class="tasks" id="tasks"></ol>
+  </section>
+
+  <section class="result" id="result" hidden>
+    <div class="result-head">
+      <h2>Result</h2>
+      <button class="ghost tiny" id="copy">Copy</button>
+    </div>
+    <article class="markdown" id="final"></article>
+    <div class="artifacts" id="artifacts" hidden></div>
+  </section>
+
+  <section class="stream">
+    <button class="stream-toggle" id="stream-toggle" aria-expanded="false">
+      <span class="chev"></span> Activity
+      <span class="stream-count" id="stream-count">0</span>
+    </button>
+    <div class="stream-body" id="stream-body" hidden>
+      <div class="log" id="log"></div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <span id="agent-roster"></span>
+  </footer>
+
+</div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,707 @@
+/* Multi-Agent OS dashboard.
+   Restrained on purpose: near-black ground, one warm off-white, one bronze accent,
+   and three muted state colours. Hairline borders instead of shadows, generous
+   spacing, no decoration that is not carrying information. */
+
+:root {
+  --bg:        #0b0c0e;
+  --panel:     #101114;
+  --panel-2:   #15161a;
+  --line:      #1e2024;
+  --line-soft: #17181c;
+
+  --text:      #e9e7e4;
+  --dim:       #8d8f96;
+  --faint:     #5b5d64;
+
+  --accent:    #c79a5b;
+  --running:   #d9a05b;
+  --ok:        #74a088;
+  --bad:       #c0634f;
+  --blocked:   #6b6e76;
+  --unsupported: #c79a5b;
+
+  --mono: "SF Mono", "JetBrains Mono", "Cascadia Mono", "Roboto Mono", Consolas, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+
+  --r: 7px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  /* A single, very soft wash from the top so the page is not a flat rectangle. */
+  background-image: radial-gradient(1100px 420px at 50% -220px, #15171b 0%, transparent 70%);
+  background-repeat: no-repeat;
+}
+
+.shell {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 44px 28px 96px;
+}
+
+/* ---- masthead ---------------------------------------------------------- */
+
+.masthead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 34px;
+}
+
+.brand { display: flex; align-items: center; gap: 11px; }
+
+.brand h1 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 560;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.mark {
+  width: 9px; height: 9px;
+  border-radius: 2px;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px rgba(199, 154, 91, 0.12);
+}
+
+.status {
+  display: flex; align-items: center; gap: 8px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  color: var(--dim);
+}
+
+.dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--faint);
+  transition: background 220ms ease;
+}
+.status[data-state="live"]     .dot { background: var(--ok); }
+.status[data-state="working"]  .dot { background: var(--running); animation: breathe 1.5s ease-in-out infinite; }
+.status[data-state="error"]    .dot { background: var(--bad); }
+
+@keyframes breathe {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.25; }
+}
+
+/* ---- composer ---------------------------------------------------------- */
+
+.composer { margin-bottom: 30px; }
+
+.field {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  padding: 12px 12px 12px 16px;
+  transition: border-color 180ms ease;
+}
+.field:focus-within { border-color: #2c2f35; }
+
+.field textarea {
+  flex: 1;
+  background: none;
+  border: 0;
+  outline: none;
+  resize: none;
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 14.5px;
+  line-height: 1.65;
+  padding: 4px 0;
+  max-height: 180px;
+}
+.field textarea::placeholder { color: var(--faint); }
+
+/* `a.ghost` is here so a link that acts as a control -- the artifact download
+   links -- gets the same chrome as a button without being one. A download is
+   a navigation; faking it with a button would lose middle-click and "save
+   link as". */
+button,
+a.ghost {
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  border-radius: 5px;
+  border: 1px solid transparent;
+  padding: 7px 15px;
+  cursor: pointer;
+  transition: background 160ms ease, border-color 160ms ease, color 160ms ease, opacity 160ms ease;
+  white-space: nowrap;
+}
+button:disabled { opacity: 0.38; cursor: default; }
+
+.primary {
+  background: var(--text);
+  color: #0b0c0e;
+}
+.primary:hover:not(:disabled) { background: #fff; }
+
+.ghost {
+  background: transparent;
+  color: var(--dim);
+  border-color: var(--line);
+}
+.ghost:hover:not(:disabled) { color: var(--text); border-color: #2c2f35; background: var(--panel-2); }
+.ghost.danger:hover:not(:disabled) { color: var(--bad); border-color: rgba(192, 99, 79, 0.4); }
+.ghost.tiny { padding: 4px 10px; font-size: 11.5px; }
+
+.alt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  padding-left: 2px;
+  flex-wrap: wrap;
+}
+
+.alt-label {
+  font-size: 11.5px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+select {
+  background: var(--panel);
+  color: var(--dim);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 6px 10px;
+  font-family: var(--mono);
+  font-size: 12px;
+  outline: none;
+  cursor: pointer;
+  min-width: 210px;
+}
+select:hover { color: var(--text); border-color: #2c2f35; }
+
+.notice {
+  margin: 12px 2px 0;
+  font-size: 12.5px;
+  color: var(--bad);
+  font-family: var(--mono);
+}
+
+/* ---- progress ---------------------------------------------------------- */
+
+.progress { margin-bottom: 32px; }
+
+.progress-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 10px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+}
+.spacer { flex: 1; }
+
+.phase { color: var(--accent); text-transform: lowercase; }
+.counts { color: var(--dim); }
+.timer { color: var(--faint); font-variant-numeric: tabular-nums; min-width: 52px; text-align: right; }
+
+.track {
+  height: 2px;
+  background: var(--line);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.fill {
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, var(--accent), #e0b878);
+  border-radius: 2px;
+  transition: width 420ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.goal-echo {
+  margin: 14px 0 0;
+  font-size: 13.5px;
+  color: var(--dim);
+  line-height: 1.6;
+}
+
+/* ---- section headings -------------------------------------------------- */
+
+h2 {
+  margin: 0 0 14px;
+  font-size: 11.5px;
+  font-weight: 560;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+/* ---- task rows --------------------------------------------------------- */
+
+.pipeline { margin-bottom: 34px; }
+
+.tasks { list-style: none; margin: 0; padding: 0; }
+
+.task {
+  display: grid;
+  grid-template-columns: 18px 44px 1fr auto;
+  align-items: baseline;
+  gap: 12px;
+  padding: 11px 14px;
+  border: 1px solid var(--line-soft);
+  border-left: 2px solid var(--line);
+  border-radius: 5px;
+  background: var(--panel);
+  margin-bottom: 5px;
+  transition: border-color 220ms ease, background 220ms ease, opacity 220ms ease;
+}
+
+.task[data-state="pending"]   { opacity: 0.45; }
+.task[data-state="running"]   { border-left-color: var(--running); background: var(--panel-2); }
+.task[data-state="succeeded"] { border-left-color: var(--ok); }
+.task[data-state="failed"]    { border-left-color: var(--bad); }
+.task[data-state="blocked"]   { border-left-color: var(--blocked); opacity: 0.62; }
+.task[data-state="unsupported"] { border-left-color: var(--unsupported); opacity: 0.78; }
+
+.glyph {
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--faint);
+  text-align: center;
+}
+.task[data-state="running"]   .glyph { color: var(--running); }
+.task[data-state="succeeded"] .glyph { color: var(--ok); }
+.task[data-state="failed"]    .glyph { color: var(--bad); }
+.task[data-state="blocked"]   .glyph { color: var(--blocked); }
+.task[data-state="unsupported"] .glyph { color: var(--unsupported); }
+
+.task[data-state="running"] .glyph { animation: breathe 1.4s ease-in-out infinite; }
+
+.tid {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--dim);
+  letter-spacing: 0.04em;
+}
+
+.body { min-width: 0; }
+
+.agent {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text);
+  letter-spacing: 0.02em;
+}
+.task[data-state="pending"] .agent { color: var(--dim); }
+
+.desc {
+  display: block;
+  font-size: 12.5px;
+  color: var(--faint);
+  margin-top: 3px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.detail {
+  display: block;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--bad);
+  margin-top: 5px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.task[data-state="blocked"] .detail { color: var(--blocked); }
+.task[data-state="unsupported"] .detail { color: var(--unsupported); }
+
+.took {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.badge {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--faint);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  padding: 1px 5px;
+  margin-left: 7px;
+  vertical-align: 1px;
+}
+
+/* ---- result ------------------------------------------------------------ */
+
+.result {
+  border-top: 1px solid var(--line);
+  padding-top: 26px;
+  margin-bottom: 34px;
+}
+
+.result-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.result-head h2 { margin: 0; }
+
+.markdown { font-size: 14.5px; line-height: 1.72; color: #dedcd8; }
+.markdown > *:first-child { margin-top: 0; }
+.markdown h1, .markdown h2, .markdown h3 {
+  color: var(--text);
+  text-transform: none;
+  letter-spacing: -0.005em;
+  font-weight: 600;
+  line-height: 1.35;
+  margin: 26px 0 10px;
+}
+.markdown h1 { font-size: 19px; }
+.markdown h2 { font-size: 16px; }
+.markdown h3 { font-size: 14.5px; color: var(--dim); }
+.markdown p { margin: 0 0 13px; }
+.markdown ul, .markdown ol { margin: 0 0 13px; padding-left: 21px; }
+.markdown li { margin-bottom: 5px; }
+.markdown li::marker { color: var(--faint); }
+.markdown strong { color: #f3f1ee; font-weight: 600; }
+.markdown em { color: var(--dim); }
+.markdown a { color: var(--accent); text-decoration: none; border-bottom: 1px solid rgba(199,154,91,0.3); }
+.markdown a:hover { border-bottom-color: var(--accent); }
+.markdown code {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  padding: 1px 5px;
+}
+.markdown pre {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  padding: 13px 15px;
+  overflow-x: auto;
+  margin: 0 0 14px;
+}
+.markdown pre code { background: none; border: 0; padding: 0; font-size: 12.5px; line-height: 1.6; }
+.markdown hr { border: 0; border-top: 1px solid var(--line); margin: 22px 0; }
+.markdown blockquote {
+  margin: 0 0 14px;
+  padding-left: 14px;
+  border-left: 2px solid var(--line);
+  color: var(--dim);
+}
+.markdown table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0 0 16px;
+  font-size: 13px;
+}
+.markdown th, .markdown td {
+  text-align: left;
+  padding: 7px 11px;
+  border-bottom: 1px solid var(--line);
+}
+.markdown th {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--faint);
+  font-weight: 500;
+}
+.markdown td { color: #d8d6d2; }
+
+a.ghost {
+  display: inline-block;
+  text-decoration: none;
+}
+
+.artifacts {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line-soft);
+  font-size: 12px;
+  color: var(--faint);
+}
+.artifact-heading {
+  display: block;
+  font-family: var(--mono);
+  letter-spacing: 0.04em;
+  text-transform: lowercase;
+  margin-bottom: 8px;
+}
+.artifact-list { list-style: none; margin: 0 0 14px; padding: 0; }
+.artifact-list:last-child { margin-bottom: 0; }
+
+/* The files the request asked for. Brought forward with the accent so the one
+   thing the person wanted is not the same weight as the run's own paperwork. */
+.artifact-list.documents .artifact {
+  border-color: var(--line);
+  background: var(--panel);
+}
+.artifact-list.documents .artifact-name { color: var(--text); }
+.artifact-list.documents .artifact::before {
+  content: "";
+  flex: none;
+  width: 3px;
+  align-self: stretch;
+  margin: -7px 2px -7px -4px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+/* The run's own working files sit quieter than what was asked for. */
+.artifact-list:not(.documents) .artifact-name { color: var(--dim); }
+
+.artifact {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r);
+  margin-bottom: 6px;
+  background: var(--panel-2);
+}
+.artifact-name {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text);
+  /* Takes the slack, so the controls sit at the right edge however long or
+     short the name is; min-width lets it shrink below its text and ellipsis
+     instead of pushing the download link off the row. */
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.artifact-meta { flex: none; color: var(--dim); font-size: 11.5px; }
+.artifact-meta.dim { color: var(--faint); font-style: italic; }
+.artifact a.ghost { flex: none; }
+
+/* ---- activity stream --------------------------------------------------- */
+
+.stream { border-top: 1px solid var(--line); padding-top: 18px; }
+
+.stream-toggle {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--faint);
+  font-size: 11.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-weight: 560;
+}
+.stream-toggle:hover { color: var(--dim); }
+
+.chev {
+  width: 0; height: 0;
+  border-left: 4px solid currentColor;
+  border-top: 3.5px solid transparent;
+  border-bottom: 3.5px solid transparent;
+  transition: transform 180ms ease;
+}
+.stream-toggle[aria-expanded="true"] .chev { transform: rotate(90deg); }
+
+.stream-count {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0;
+  color: var(--faint);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  padding: 0 5px;
+}
+
+.stream-body { margin-top: 14px; }
+
+.log {
+  max-height: 290px;
+  overflow-y: auto;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  padding: 12px 14px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  line-height: 1.85;
+  scrollbar-width: thin;
+  scrollbar-color: #2c2f35 transparent;
+}
+.log::-webkit-scrollbar { width: 8px; }
+.log::-webkit-scrollbar-thumb { background: #2c2f35; border-radius: 4px; }
+.log::-webkit-scrollbar-track { background: transparent; }
+
+.line { display: flex; gap: 10px; white-space: pre-wrap; word-break: break-word; }
+.line .t  { color: #43454b; flex: none; }
+.line .e  { color: var(--dim); flex: none; min-width: 124px; }
+.line .k  { color: var(--accent); flex: none; min-width: 26px; }
+.line .d  { color: var(--faint); }
+.line[data-kind="TASK_FAILED"] .e { color: var(--bad); }
+.line[data-kind="TASK_SUCCEEDED"] .e { color: var(--ok); }
+.line[data-kind="PLAN_STARTED"] .e,
+.line[data-kind="PLAN_COMPLETED"] .e { color: var(--text); }
+/* What the brain read and understood before planning. */
+.line[data-kind="FILE_READ"] .e,
+.line[data-kind="FILE_SUMMARY"] .e,
+.line[data-kind="REQUEST_UNDERSTOOD"] .e { color: var(--accent); }
+.line[data-kind="REQUEST_UNDERSTOOD"] .d { color: var(--text); }
+
+/* ---- footer ------------------------------------------------------------ */
+
+.footer {
+  margin-top: 40px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line-soft);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: #3e4046;
+}
+
+@media (max-width: 640px) {
+  .shell { padding: 28px 18px 70px; }
+  .task { grid-template-columns: 16px 36px 1fr; }
+  .took { grid-column: 3; text-align: right; }
+  .alt { gap: 8px; }
+  select { min-width: 0; flex: 1; }
+}
+
+/* ---- uploads ---------------------------------------------------------- */
+
+.drop {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin-top: 0.75rem;
+  padding: 0.6rem 0.6rem 0.6rem 0.9rem;
+  border: 1px dashed var(--line);
+  border-radius: var(--r);
+  transition: border-color 120ms ease, background 120ms ease;
+  background: transparent;
+}
+/* The zone is a drop target, not a button: it holds one. An element that both
+   looks clickable everywhere and contains its own button gives two hit targets
+   for one action and reads as a single control to a screen reader. Dropping
+   works anywhere on it; clicking is the button's job. */
+.drop:hover { border-color: var(--line-soft); }
+.drop:focus-within { border-color: var(--accent); }
+.drop.over {
+  border-color: var(--accent);
+  border-style: solid;
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+.drop.busy { opacity: 0.55; pointer-events: none; }
+
+/* A paperclip drawn in CSS rather than fetched: the dashboard must work with no
+   network at all, which rules out an icon font or an SVG from a CDN. */
+.drop-icon {
+  flex: none;
+  width: 9px;
+  height: 16px;
+  border: 1.5px solid var(--dim);
+  border-radius: 9px 9px 5px 5px;
+  border-bottom-color: transparent;
+  transform: rotate(35deg);
+}
+.drop.over .drop-icon { border-color: var(--accent); border-bottom-color: transparent; }
+
+/* The label is a label. It took a text caret before, which said "select me"
+   about the one part of the row that does nothing. */
+.drop-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  line-height: 1.35;
+  cursor: default;
+  user-select: none;
+}
+.drop-text strong { font-weight: 500; }
+.drop-text small { color: var(--dim); font-size: 0.74rem; }
+
+.browse { flex: none; cursor: pointer; }
+
+/* Uploading is not available: an old server process is still running, or the
+   endpoint is gone. Better to say so than to offer a target that cannot work. */
+.drop.unavailable { opacity: 0.5; }
+.drop.unavailable .browse { pointer-events: none; }
+
+.files { list-style: none; margin: 0.5rem 0 0; padding: 0; display: grid; gap: 2px; }
+.file {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.35rem 0.5rem 0.35rem 0.75rem;
+  border-radius: var(--r);
+  background: var(--panel-2);
+  font-size: 0.82rem;
+}
+.file-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.file-meta {
+  flex: none;
+  color: var(--dim);
+  font-size: 0.74rem;
+  font-variant-numeric: tabular-nums;
+}
+/* The last hour is when a person needs to notice, so that is the only point at
+   which the row changes colour. */
+.file-meta.expiring { color: var(--unsupported); }
+
+.file-remove {
+  flex: none;
+  width: 1.3rem;
+  height: 1.3rem;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--dim);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.file-remove:hover { color: var(--bad); background: rgba(255,255,255,0.05); }

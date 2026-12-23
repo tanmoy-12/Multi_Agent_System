@@ -1,0 +1,36 @@
+{
+  "plan_id": "plan_analysis_001",
+  "user_goal": "Analyse the order dataset: report the average order size, then assess data quality",
+  "tasks": [
+    {
+      "task_id": "A1",
+      "description": "Analyse the dataset at \"test_outputs/analysis_fixtures/orders.csv\" and report the average units per order",
+      "agent_type": "reasoning_agent",
+      "dependencies": [],
+      "outputs": ["mean_units"],
+      "required_capabilities": ["statistical_analysis"],
+      "required_tools": [],
+      "priority": "high",
+      "timeout": 600
+    },
+    {
+      "task_id": "A2",
+      "description": "Using the dataset already analysed, assess the overall data quality and report any problems",
+      "agent_type": "reasoning_agent",
+      "dependencies": ["A1"],
+      "outputs": ["quality_assessment"],
+      "required_capabilities": ["data_quality"],
+      "required_tools": [],
+      "priority": "medium",
+      "timeout": 600
+    }
+  ],
+  "dependency_graph": {
+    "A1": [],
+    "A2": ["A1"]
+  },
+  "execution_stages": [
+    {"stage": 1, "parallel": false, "tasks": ["A1"]},
+    {"stage": 2, "parallel": false, "tasks": ["A2"]}
+  ]
+}

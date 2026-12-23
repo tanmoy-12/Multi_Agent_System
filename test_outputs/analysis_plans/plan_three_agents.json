@@ -1,0 +1,43 @@
+{
+  "plan_id": "plan_three_agents",
+  "user_goal": "Exercise the three new agents at once: read a document, analyse a dataset, and write a program",
+  "tasks": [
+    {
+      "task_id": "V1",
+      "description": "Read the document at \"multi_agent_brain/agents/vision_agent_full/examples/aios_vision_test_dataset.pdf\" and report its Document ID.",
+      "agent_type": "vision_agent",
+      "dependencies": [],
+      "outputs": ["The document ID stated in the PDF"],
+      "required_capabilities": ["document_understanding", "pdf_reading", "document_qa"],
+      "required_tools": [],
+      "priority": "high",
+      "timeout": 600
+    },
+    {
+      "task_id": "D1",
+      "description": "Analyse the dataset at \"test_outputs/analysis_fixtures/orders.csv\" and report the average units per order.",
+      "agent_type": "data_analysis_agent",
+      "dependencies": [],
+      "outputs": ["The mean units per order"],
+      "required_capabilities": ["statistical_analysis", "csv_analysis"],
+      "required_tools": [],
+      "priority": "high",
+      "timeout": 600
+    },
+    {
+      "task_id": "C1",
+      "description": "Write a Python function compound_interest(principal, annual_rate, years, compounds_per_year) that returns the final amount, and demonstrate it with principal=1000, annual_rate=0.05, years=10, compounds_per_year=12.",
+      "agent_type": "coding_agent",
+      "dependencies": [],
+      "outputs": ["A working compound interest function"],
+      "required_capabilities": ["code_generation", "python"],
+      "required_tools": ["python_executor", "python_test_runner"],
+      "priority": "high",
+      "timeout": 900
+    }
+  ],
+  "dependency_graph": { "edges": [] },
+  "execution_stages": [
+    { "stage": 1, "parallel": true, "tasks": ["V1", "D1", "C1"] }
+  ]
+}

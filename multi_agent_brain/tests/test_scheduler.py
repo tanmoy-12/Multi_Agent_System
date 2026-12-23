@@ -151,15 +151,29 @@ async def test_invalid_output_retry():
 
 @pytest.mark.asyncio
 async def test_capability_mismatch():
+    """A capability nobody has is unsupported, not failed.
+
+    This used to land in ``failed_tasks``, which reads as "it broke" and invites
+    a retry. Nothing broke and no retry will help: no agent here publishes
+    quantum_computing and none is going to start between attempt one and
+    attempt three. The run says so instead, and says it before anything runs.
+    """
     plan = create_plan([{
-        "task_id": "T1", 
+        "task_id": "T1",
         "description": "t1",
         "required_capabilities": ["quantum_computing"]
     }], [])
     agent = MockAgent()
     sched = setup_scheduler(plan, agent)
     res = await sched.run()
-    assert "T1" in res.failed_tasks
+
+    assert "T1" in res.unsupported_tasks
+    assert "T1" not in res.failed_tasks
+    assert res.status == "unsupported"
+    # The user is told, in the answer itself, not only in a field.
+    assert "quantum_computing" in (res.final_output or "")
+    gap = next(g for g in res.capability_gaps if g["task_id"] == "T1")
+    assert gap["caused_by"] is None
 
 @pytest.mark.asyncio
 async def test_concurrency_limit():

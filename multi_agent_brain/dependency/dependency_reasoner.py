@@ -37,34 +37,61 @@ class DependencyReasoner:
         return score
 
     async def reason_pair(self, task_a: Task, task_b: Task, semantic_sim: float) -> DependencyEdge | None:
+        # Both tasks are described the same way, with their inputs *and* their
+        # outputs. The prompt used to show task A's output and task B's inputs only,
+        # which told the model that A was the producer and B the consumer before it
+        # had looked at either -- a bias baked into the question.
         prompt = DEPENDENCY_REASONING_PROMPT.format(
             task_a_id=task_a.task_id, task_a_desc=task_a.description,
-            task_a_out=task_a.expected_output, task_a_out_schema=str(task_a.output_schema or ""),
+            task_a_in=", ".join(task_a.inputs) or "nothing",
+            task_a_out=task_a.expected_output or "unspecified",
             task_b_id=task_b.task_id, task_b_desc=task_b.description,
-            task_b_in=", ".join(task_b.inputs), task_b_in_schema=str(task_b.input_schema or "")
+            task_b_in=", ".join(task_b.inputs) or "nothing",
+            task_b_out=task_b.expected_output or "unspecified",
         )
 
         for attempt in range(self.max_retries + 1):
             try:
                 response = await self.llm_provider.generate(prompt)
                 decision = parse_and_validate(response, DependencyDecision)
-                
-                if decision.relationship == "INDEPENDENT":
+
+                parent = self._parent_from(decision, task_a, task_b)
+                if parent is None:
                     return None
-                
-                io_match = self.calculate_io_match(task_a, task_b)
+                child = task_b if parent is task_a else task_a
+
+                io_match = self.calculate_io_match(parent, child)
                 w = self.weights
                 total = (w['semantic'] * semantic_sim +
                          w['io'] * io_match +
                          w['llm'] * decision.confidence)
 
-                if decision.relationship == "A_DEPENDS_ON_B":
-                    return DependencyEdge(from_task=task_b.task_id, to_task=task_a.task_id,
-                                          reason=decision.reason, confidence=decision.confidence, score=total)
-                elif decision.relationship == "B_DEPENDS_ON_A":
-                    return DependencyEdge(from_task=task_a.task_id, to_task=task_b.task_id,
-                                          reason=decision.reason, confidence=decision.confidence, score=total)
+                # from_task is the parent: the task that must finish first.
+                return DependencyEdge(from_task=parent.task_id, to_task=child.task_id,
+                                      reason=decision.reason,
+                                      confidence=decision.confidence, score=total)
             except Exception as e:
                 logger.error(f"Reasoning failed for {task_a.task_id}-{task_b.task_id}: {e}")
                 if attempt == self.max_retries: return None
+        return None
+
+    @staticmethod
+    def _parent_from(decision: DependencyDecision, task_a: Task, task_b: Task) -> Task | None:
+        """The task that runs first, or None for independent / unusable answers.
+
+        An id that matches neither task means the model answered something we cannot
+        act on. Dropping the edge is the safe reading: a missing edge costs
+        parallelism, while a guessed one reverses the workflow -- which is how the
+        documentation task came to be scheduled before the code it documents.
+        """
+        answer = (decision.first or "").strip().strip('"\'').upper()
+        if answer in ("", "NONE", "NULL", "INDEPENDENT", "NEITHER"):
+            return None
+        if answer == task_a.task_id.strip().upper():
+            return task_a
+        if answer == task_b.task_id.strip().upper():
+            return task_b
+        logger.warning(
+            "Dependency answer %r matches neither %s nor %s; dropping the edge.",
+            decision.first, task_a.task_id, task_b.task_id)
         return None

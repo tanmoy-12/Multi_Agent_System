@@ -1,0 +1,47 @@
+{
+  "_comment": [
+    "Third-party MCP servers. Copy this to mcp_servers.json to use it.",
+    "The shape is the one every other MCP client uses, so a server already",
+    "configured elsewhere can be pasted straight in.",
+    "",
+    "'actions' is this project's one addition, and it matters: the planner",
+    "routes on declared actions, so a server without them is invisible until",
+    "it has been started once. Declare them and the vocabulary is stable.",
+    "",
+    "${NAME} in an env value reads from the real environment, so this file",
+    "can be committed while the secret stays in .env.",
+    "",
+    "A declaration cannot use the name of a built-in server (git, github,",
+    "jira, slack, http_api); it is ignored if it tries."
+  ],
+  "mcpServers": {
+    "filesystem": {
+      "name": "Filesystem",
+      "summary": "Read files under a directory you nominate.",
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "/path/to/dir"],
+      "actions": ["read_file", "read_multiple_files", "list_directory",
+                  "directory_tree", "search_files", "get_file_info"],
+      "read_only": true
+    },
+    "postgres": {
+      "name": "Postgres",
+      "summary": "Read-only SQL against a Postgres database.",
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-postgres"],
+      "actions": ["query"],
+      "env": {"DATABASE_URL": "${POSTGRES_URL}"},
+      "read_only": true
+    },
+    "sentry": {
+      "name": "Sentry",
+      "summary": "Read issues and events from Sentry.",
+      "command": "npx",
+      "args": ["-y", "@sentry/mcp-server"],
+      "actions": ["find_issues", "get_issue_details", "find_errors"],
+      "env": {"SENTRY_AUTH_TOKEN": "${SENTRY_TOKEN}"},
+      "read_only": true,
+      "startup_timeout": 90
+    }
+  }
+}

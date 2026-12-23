@@ -1,5 +1,5 @@
 # ==========================================
-# Virtual Environments
+# Virtual environments
 # ==========================================
 venv/
 .venv/
@@ -9,32 +9,73 @@ env.bak/
 venv.bak/
 
 # ==========================================
-# Python Cache & Bytecode
+# Python cache, bytecode and packaging
 # ==========================================
 __pycache__/
 *.py[cod]
 *$py.class
 *.so
 .Python
+build/
+dist/
+*.egg-info/
+.eggs/
+pip-wheel-metadata/
+
+# Compiled output of the non-Python programs the coding agent builds and runs
+# (they normally stay inside outputs/coding_workspace/, but never commit them).
+*.class
 
 # ==========================================
-# Environment Variables (SECRETS)
+# Secrets
 # ==========================================
+# Real API keys live in .env (research providers, GitHub, Jira, Slack). Only
+# the templates are committed: .env.example at the root and in multi_agent_brain/.
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
+*.pem
+*.key
+
+# MCP server declarations may hold inlined tokens if ${NAME} was not used.
+# The committed template is mcp_servers.example.json.
+mcp_servers.json
 
 # ==========================================
-# Generated Outputs & Artifacts
-# (Do not commit LLM outputs, graphs, or test artifacts)
+# Generated outputs
 # ==========================================
+# Everything a run writes: documents, coding workspaces, analysis reports and
+# charts, research and reasoning records, tool files, generated plans and
+# <plan_id>_result.json. Unanchored, so it also covers multi_agent_brain/outputs/
+# and an outputs/ created relative to wherever a command is run from.
 outputs/
-multi_agent_brain/outputs/
-test_outputs/
 *.png
+*.log
+
+# test_outputs/ mixes generated files with hand-made samples. The scheduler
+# tests write test_outputs/<plan_id>/ there; the sample plans (offered in the
+# dashboard's plan dropdown and used by the readme's --plan example) and the
+# sample data files are kept.
+/test_outputs/*
+!/test_outputs/analysis_plans/
+!/test_outputs/analysis_fixtures/
+!/test_outputs/analysis_formats/
+
+# Screenshots of manual test scenarios.
+/test_cases/
+/test_cases.zip
 
 # ==========================================
-# IDEs and Editors
+# Dashboard uploads
+# ==========================================
+# Files a person dropped on the web dashboard (UPLOAD_DIR, the project-root
+# uploads/ by default). They are somebody's data, deleted automatically after
+# UPLOAD_TTL_HOURS, and must never be committed. Anchored to the root:
+# multi_agent_brain/uploads/ is the upload store's *code* and must be committed.
+/uploads/
+
+# ==========================================
+# IDEs, editors and assistants
 # ==========================================
 .vscode/
 .idea/
@@ -43,12 +84,29 @@ test_outputs/
 *.swp
 *.swo
 *~
+.claude/settings.local.json
+CLAUDE.local.md
+# Runtime hooks of a VS Code extension (telemetry senders), not project code.
+.github/modernize/
 
 # ==========================================
-# Testing & Tooling Cache
+# Testing and tooling caches
 # ==========================================
 .pytest_cache/
 .coverage
+coverage.xml
 htmlcov/
 .mypy_cache/
 .ruff_cache/
+.hypothesis/
+.tox/
+.nox/
+.ipynb_checkpoints/
+
+# ==========================================
+# Operating system files
+# ==========================================
+.DS_Store
+Thumbs.db
+ehthumbs.db
+desktop.ini
